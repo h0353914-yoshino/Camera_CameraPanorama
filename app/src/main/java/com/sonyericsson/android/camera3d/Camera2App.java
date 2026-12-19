@@ -1602,7 +1602,11 @@ public class Camera2App extends FragmentActivity implements SensorEventListener,
         }
         LogFilter.d(LOG_TAG, "Thumbnail click!");
         Intent intentCreateDefaultIntentView = createDefaultIntentView(this.mImageMimeType);
-        intentCreateDefaultIntentView.setAction("com.android.camera.action.REVIEW");
+        // 修正（非原版）：原本送舊的 "com.android.camera.action.REVIEW"，Android 10 之後
+        // AOSP / LineageOS 圖庫（Glimpse）只註冊 MediaStore.ACTION_REVIEW，沒人接就退回
+        // ACTION_VIEW，圖庫會把照片當成外部唯讀項目，只剩「分享」而沒有刪除。
+        // 主相機 AlbumLauncher.launchReviewApp 也是同樣改法。
+        intentCreateDefaultIntentView.setAction(MediaStore.ACTION_REVIEW);
         if (intentCreateDefaultIntentView.resolveActivity(getPackageManager()) != null) {
             startActivityForResult(intentCreateDefaultIntentView, 30);
             return;
